@@ -1,16 +1,17 @@
-import os
 import telebot
 from telebot import types
 
-TOKEN = os.environ["BOT_TOKEN"]
+TOKEN = "9297885521:AAHE4i8LJGmYN0h9cths96YFvjhc605bnZQ"
 
 bot = telebot.TeleBot(TOKEN)
 
 URL = "https://belka6.github.io/love-app/"
 
+
 @bot.inline_handler(func=lambda query: True)
 def inline_query(query):
     keyboard = types.InlineKeyboardMarkup()
+
     keyboard.add(
         types.InlineKeyboardButton(
             text="❤️ Открыть признание",
@@ -21,7 +22,7 @@ def inline_query(query):
     result = types.InlineQueryResultArticle(
         id="love",
         title="💌 Кое-что для тебя...",
-        description="Я приготовил кое-что особенное для тебя ❤️",
+        description="Я приготовил кое-что особенное ❤️",
         input_message_content=types.InputTextMessageContent(
             message_text=(
                 "💌 Кое-что для тебя...\n\n"
@@ -38,5 +39,6 @@ def inline_query(query):
         cache_time=0
     )
 
-print("Love bot запущен!")
+
+print("Love Bot запущен!")
 bot.infinity_polling()
