@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05050c">
+<title>LOVE.exe — код сердца</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#05050c;color:#f8d8e9;font-family:Consolas,"Courier New",monospace}
+body{background:radial-gradient(ellipse at 50% 48%,#25102b 0,#100b1b 42%,#05050c 78%)}
+#scene{position:fixed;inset:0;display:grid;place-items:center;perspective:1200px;overflow:hidden}
+#heartWrap{width:min(96vw,96vh);height:min(96vw,96vh);max-width:1100px;max-height:1100px;position:relative;display:grid;place-items:center;transform-style:preserve-3d;animation:turn 10s ease-in-out infinite}
+#heartCanvas{width:100%;height:100%;display:block;filter:drop-shadow(0 0 16px #ff4f9d99) drop-shadow(0 0 55px #ff2c8a55)}
+@keyframes turn{0%{transform:rotateY(-24deg) rotateZ(-2deg) scale(.91)}50%{transform:rotateY(24deg) rotateZ(2deg) scale(1.02)}100%{transform:rotateY(-24deg) rotateZ(-2deg) scale(.91)}}
+.top{position:fixed;z-index:3;top:0;left:0;right:0;padding:clamp(12px,2.4vw,25px);display:flex;justify-content:space-between;align-items:center;pointer-events:none;color:#b9a2b9;font-size:clamp(9px,1.3vw,12px);letter-spacing:1.6px;text-shadow:0 0 12px #000}
+.brand{color:#ff83bd}.live{color:#8df2bc}
+.bottom{position:fixed;z-index:3;bottom:0;left:0;right:0;text-align:center;padding:18px 12px max(18px,env(safe-area-inset-bottom));pointer-events:none;text-shadow:0 2px 12px #000}
+.message{font-size:clamp(12px,2vw,18px);letter-spacing:clamp(1px,.3vw,3px);color:#ffd5e8}
+.status{margin-top:7px;font-size:clamp(9px,1.2vw,11px);color:#a48ba5;letter-spacing:1px}
+#cursor{display:inline-block;width:7px;height:1em;background:#9cffc7;vertical-align:-2px;animation:blink .8s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#heartWrap{animation:none}}
+</style>
+</head>
+<body>
+<div class="top"><div class="brand">♥ LOVE.exe / HEART_RENDER</div><div class="live">● LIVE COMPILING</div></div>
+<div id="scene"><div id="heartWrap"><canvas id="heartCanvas" aria-label="Большое вращающееся сердце, полностью заполненное строками программного кода"></canvas></div></div>
+<div class="bottom"><div class="message">while (you_exist) { my_heart.beat_for_you(); }</div><div class="status" id="status">RENDERING CODE HEART <span id="cursor"></span></div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('heartCanvas'),ctx=canvas.getContext('2d');
+const status=document.getElementById('status');
+let W=0,H=0,dpr=1,frame=0,lines=[],lastUpdate=0;
+const snippets=[
+'const you = "the_one";','myHeart.beat();','if (you_smile) happiness++;',
+'while (love) { stay_together(); }','return "forever";',
+'function love(you) {','  const heart = new Heart();','  heart.fill("with feelings");',
+'  heart.glow = true;','  heart.pulse(Infinity);','}',
+'// you make my world brighter','import { happiness } from "you";',
+'const distance = "does_not_matter";','heart.color = "#ff4f9d";',
+'heart.reason = you;','if (you_need_me) { I_am_here(); }',
+'console.log("I choose you");','// every line is a heartbeat',
+'const moments = "our memories";','love.compile({ forever: true });',
+'try { never_let_go(); }','catch (e) { hold_you_closer(); }',
+'let dreams = ["you", "me", "us"];','heart.render("beautiful");',
+'// код меняется, чувство остаётся','const special = true;',
+'you_are_my_favorite_line();','// made with all my heart <3'
+];
+function resize(){
+ const rect=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);
+ W=Math.max(1,rect.width);H=Math.max(1,rect.height);
+ canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ draw(true);
+}
+function heartPath(){
+ const p=new Path2D(),cx=W/2,cy=H/2,s=Math.min(W,H)/39;
+ for(let i=0;i<=500;i++){
+  const t=i/500*Math.PI*2;
+  const x=16*Math.pow(Math.sin(t),3);
+  const y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
+  const px=cx+x*s,py=cy-y*s;
+  if(i===0)p.moveTo(px,py);else p.lineTo(px,py);
+ }
+ p.closePath();return p;
+}
+function nextLine(i){
+ const a=snippets[(i+frame*3)%snippets.length];
+ const b=snippets[(i*7+frame+11)%snippets.length];
+ return (i%4===0?a:(i%4===1?b:(i%4===2?'// '+a.replace('// ',''):a+'  // ♥')));
+}
+function draw(force=false){
+ if(!W||!H)return;
+ const now=performance.now();
+ if(force||now-lastUpdate>95){
+  frame++;lastUpdate=now;
+  const fs=Math.max(8,Math.min(14,W/56));
+  ctx.clearRect(0,0,W,H);
+  const path=heartPath();
+  ctx.save();ctx.clip(path);
+  const grad=ctx.createLinearGradient(0,0,W,H);
+  grad.addColorStop(0,'#ffb2d8');grad.addColorStop(.45,'#ff5aa8');grad.addColorStop(1,'#c52b86');
+  ctx.fillStyle='rgba(25,5,25,.94)';ctx.fillRect(0,0,W,H);
+  ctx.font=`bold ${fs}px Consolas, "Courier New", monospace`;
+  ctx.textBaseline='middle';
+  const step=fs*1.72,rows=Math.ceil(H/step)+2;
+  for(let r=0;r<rows;r++){
+   const y=r*step-step/2;
+   const shift=((frame*1.8+r*31)%(W*.7));
+   const text=Array.from({length:5},(_,k)=>nextLine(r*5+k)).join('   ·   ');
+   ctx.fillStyle=(r%5===0)?'#ffd0e7':(r%3===0?'#ff8fc2':'#ee65aa');
+   ctx.globalAlpha=.72+(r%4)*.07;
+   ctx.shadowColor='#ff4f9d';ctx.shadowBlur=r%4===0?8:2;
+   ctx.fillText(text,-shift,y);
+   ctx.fillText(text,W-shift,y);
+  }
+  ctx.globalAlpha=1;ctx.shadowBlur=0;
+  // тонкие светящиеся строки поверх всего заполнения
+  ctx.strokeStyle='rgba(255,195,225,.12)';ctx.lineWidth=1;
+  for(let y=0;y<H;y+=step) {ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  ctx.restore();
+  ctx.lineWidth=Math.max(1.5,W/450);ctx.strokeStyle='#ff9bc9';ctx.shadowColor='#ff3e9b';ctx.shadowBlur=22;ctx.stroke(path);ctx.shadowBlur=0;
+  status.textContent='COMPILING HEART · LINE '+String(frame).padStart(6,'0')+' · ALL SYSTEMS IN LOVE';
+ }
+ requestAnimationFrame(()=>draw(false));
+}
+if('ResizeObserver'in window)new ResizeObserver(resize).observe(canvas);else window.addEventListener('resize',resize);
+resize();
+})();
+</script>
+</body>
+</html>
